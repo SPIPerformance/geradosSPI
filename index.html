@@ -2529,10 +2529,11 @@ function renderPdvTable(){
     });
 
     if(showTotalCols){
-      runTotalAss += dayTotalAss;
-      sumTotalAssMonth += dayTotalAss;
-      rows += `<td style="font-weight:700; background:var(--green-light); color:var(--green-dark);">${dayTotalAss.toFixed(2).replace('.',',')}</td>
-        <td style="font-weight:800; background:#d1e7dd; color:var(--green-dark);">${Math.round(runTotalAss)}</td>`;
+      const dayAssRounded = Math.round(dayTotalAss);
+      runTotalAss += dayAssRounded;
+      sumTotalAssMonth += dayAssRounded;
+      rows += `<td style="font-weight:700; background:var(--green-light); color:var(--green-dark);">${dayAssRounded}</td>
+        <td style="font-weight:800; background:#d1e7dd; color:var(--green-dark);">${runTotalAss}</td>`;
     }
     rows += `</tr>`;
   }
@@ -2546,7 +2547,7 @@ function renderPdvTable(){
     totalRow += `<td>${(sumRaw*100).toFixed(2).replace('.',',')}%</td><td>${sumNorm.toFixed(4).replace('.',',')}</td><td>${sumAss.toFixed(2).replace('.',',')}</td><td>${acumFinal.toLocaleString('pt-BR')}</td>`;
   });
   if(showTotalCols){
-    totalRow += `<td>${sumTotalAssMonth.toFixed(2).replace('.',',')}</td><td>${Math.round(runTotalAss).toLocaleString('pt-BR')}</td>`;
+    totalRow += `<td>${sumTotalAssMonth.toLocaleString('pt-BR')}</td><td>${runTotalAss.toLocaleString('pt-BR')}</td>`;
   }
   totalRow += '</tr>';
 
