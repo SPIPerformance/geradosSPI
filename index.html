@@ -2472,6 +2472,7 @@ function renderPdvTable(){
 
   const activeKeys = filterVal === 'ALL' ? SPI_KEYS : [filterVal];
   const activeGroups = filterVal === 'ALL' ? SPI_GROUPS : [SPI_GROUPS[SPI_KEYS.indexOf(filterVal)]];
+  const showTotalCols = filterVal === 'ALL';
 
   let thead = `<tr>
     <th rowspan="2">Dias</th>
@@ -2481,10 +2482,16 @@ function renderPdvTable(){
   activeGroups.forEach(g => {
     thead += `<th colspan="4" style="text-align:center;">${g}</th>`;
   });
+  if(showTotalCols){
+    thead += `<th colspan="2" style="text-align:center; background:#006B3F;">Total SPI</th>`;
+  }
   thead += `</tr><tr>`;
   activeGroups.forEach(() => {
     thead += `<th>%</th><th>Norm</th><th>Ass/Dia</th><th>Acum</th>`;
   });
+  if(showTotalCols){
+    thead += `<th style="background:#006B3F;">Ass/Dia</th><th style="background:#006B3F;">Acum</th>`;
+  }
   thead += `</tr>`;
 
   let rows = '';
@@ -2492,6 +2499,9 @@ function renderPdvTable(){
   activeKeys.forEach(k => {
     spiData[k] = getCalculatedDataForSpi(k, year, month);
   });
+
+  let runTotalAss = 0;
+  let sumTotalAssMonth = 0;
 
   for(let d=1; d<=tDays; d++){
     const dObj = new Date(year, month, d);
@@ -2503,18 +2513,27 @@ function renderPdvTable(){
       <td>${dName}</td>
       <td>${q}</td>`;
 
+    let dayTotalAss = 0;
     activeKeys.forEach(k => {
       const data = spiData[k];
       const pctVal = data.rawPcts[d] * 100;
       const normVal = data.norms[d];
       const assDayVal = data.assDays[d];
       const acumVal = data.acums[d];
+      dayTotalAss += assDayVal;
 
       rows += `<td><input type="text" value="${pctVal.toFixed(4).replace('.',',')}" data-spi="${k}" data-day="${d}" onchange="updatePdvPct(this)" onpaste="handlePasteBatch(event, '${k}', ${d})">%</td>
         <td>${normVal.toFixed(4).replace('.',',')}</td>
         <td>${assDayVal.toFixed(2).replace('.',',')}</td>
         <td style="font-weight:700; background:#f9fbf9;">${acumVal}</td>`;
     });
+
+    if(showTotalCols){
+      runTotalAss += dayTotalAss;
+      sumTotalAssMonth += dayTotalAss;
+      rows += `<td style="font-weight:700; background:var(--green-light); color:var(--green-dark);">${dayTotalAss.toFixed(2).replace('.',',')}</td>
+        <td style="font-weight:800; background:#d1e7dd; color:var(--green-dark);">${Math.round(runTotalAss)}</td>`;
+    }
     rows += `</tr>`;
   }
 
@@ -2526,6 +2545,9 @@ function renderPdvTable(){
     const acumFinal = data.acums[tDays] || 0;
     totalRow += `<td>${(sumRaw*100).toFixed(2).replace('.',',')}%</td><td>${sumNorm.toFixed(4).replace('.',',')}</td><td>${sumAss.toFixed(2).replace('.',',')}</td><td>${acumFinal.toLocaleString('pt-BR')}</td>`;
   });
+  if(showTotalCols){
+    totalRow += `<td>${sumTotalAssMonth.toFixed(2).replace('.',',')}</td><td>${Math.round(runTotalAss).toLocaleString('pt-BR')}</td>`;
+  }
   totalRow += '</tr>';
 
   document.getElementById('pdvTable').innerHTML = thead + rows + totalRow;
